@@ -18,7 +18,8 @@
   /* 盤の高さ：.main の高さいっぱいまで。ただし横幅（駒台＋盤＋棋譜）に収まる大きさ */
   --board-h: max(360px, min(100cqh, calc((100cqw - 380px) * 0.81), 820px));
   --board-w: calc(var(--board-h) * 458 / 500);
-  --board-pad: calc(var(--board-w) * 5 / 458);
+  /* 盤画像の外枠の線は、画像の上下左右とも端から 6.5px（458×500 のとき）の位置にある */
+  --board-pad: calc(var(--board-w) * 6.5 / 458);
   --masu-w: calc((var(--board-w) - var(--board-pad) * 2) / 9);
   --masu-h: calc((var(--board-h) - var(--board-pad) * 2) / 9);
 
@@ -141,9 +142,19 @@
   cursor: default;
 }
 
-.mochigoma.selected {
+/* 選択中の持ち駒：盤上の駒と同じく、枠で囲み駒だけを少し浮かせる */
+.mochigoma.selected,
+.mochigoma.selected:hover {
+  background-color: rgba(30, 58, 95, 0.22);
+  box-shadow: inset 0 0 0 2px var(--ai);
+}
+
+.mochigoma.selected .koma:not(.gote-view) {
   transform: translateY(-6px);
-  box-shadow: inset 0 -3px 0 var(--ai);
+}
+
+.mochigoma.selected .gote-view {
+  transform: rotate(180deg) translateY(6px);
 }
 
 .mochigoma img.koma {
@@ -153,6 +164,7 @@
 
 .mochigoma-num {
   position: absolute;
+  z-index: 2; /* 駒の画像（z-index: 1）より手前に出す */
   right: 0;
   bottom: 0;
 
