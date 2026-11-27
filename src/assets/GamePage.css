@@ -107,7 +107,10 @@
   align-content: start;
   gap: 4px;
 
-  min-height: calc(var(--masu-h) * 2 + 4px + var(--space-2) * 2);
+  /* 先手・後手とも同じ大きさ（3列分）にする。棋譜欄の下でも、その幅に合わせて広げない */
+  width: calc(var(--masu-w) * 3 + 4px * 2 + var(--space-2) * 2);
+  /* 持ち駒は最大7種類（3列×3段）。途中で大きさが変わらないよう、最初から3段分の高さを取る */
+  min-height: calc(var(--masu-h) * 3 + 4px * 2 + var(--space-2) * 2);
   padding: var(--space-2);
 
   background-color: var(--kaya);
@@ -733,6 +736,7 @@
   }
 
   .komadai {
+    width: auto;
     grid-template-columns: repeat(7, var(--masu-w));
     min-height: calc(var(--masu-h) + var(--space-2) * 2);
   }
