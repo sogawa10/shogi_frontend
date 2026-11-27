@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from "react";
 // createPortal → 対局結果をヘッダーより前面に出すため <body> 直下に描画する
 import { createPortal } from "react-dom";
 import { Kiku, UmePetal } from '../components/Wa.tsx';
+import { useGameGuard } from '../GameGuard.ts';
 
 type Side = "sente" | "gote";
 type Pos = { x: number, y: number };
@@ -205,6 +206,8 @@ function GamePage() {
   const status = game_state?.status;
   const playerType = (side: Side) => side === "sente" ? game_state?.sente_player_type : game_state?.gote_player_type;
   const isUserTurn = status === "PLAYING" && playerType(turn) === "USER";
+  // 対局中は、ヘッダーのリンクで別の画面へ移る前に確認を出す
+  useGameGuard(status === "PLAYING");
   // ユーザーが後手のときは盤を反転して表示する
   const flipped = game_state?.gote_player_type === "USER";
 
