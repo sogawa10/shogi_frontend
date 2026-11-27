@@ -65,30 +65,29 @@ function LoginPage() {
   return (
     <>
       <form className="login-form" onSubmit={handleSubmit}>
+        <h2 className="form-title">ログイン</h2>
         {/* 新規登録が成功した場合の表示 */}
         {message && <p className="success">{message}</p>}
         {/* ユーザー名の入力 */}
         <div className="field login-user-field">
-          <label htmlFor="user_name" className="label login-user-label">ユーザー名：</label>
+          <label htmlFor="user_name" className="label login-user-label">ユーザー名</label>
           <input
             id="user_name"
             className="input login-user-input"
             type="text"
             required
-            placeholder="ユーザー名を入力"
             value={user_name}
             onChange={(e) => setUserName(e.target.value)}
           />
         </div>
         {/* パスワードの入力 */}
         <div className="field login-password-field">
-          <label htmlFor="password" className="label login-password-label">パスワード：</label>
+          <label htmlFor="password" className="label login-password-label">パスワード</label>
           <input
             id="password"
             className="input login-password-input"
             type="password"
             required
-            placeholder="パスワードを入力"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />

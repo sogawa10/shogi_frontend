@@ -184,9 +184,11 @@ function InitGamePage() {
   return (
     <>
       <form className="register-form" onSubmit={handleSubmitGame}>
+        <h2 className="form-title">対局する</h2>
         {/* 対局モードの選択 */}
         <div className="field register-mode-field">
-          <p className="register-mode-title">対局モードを選択：</p>
+          <p className="choice-title register-mode-title">対局の形式</p>
+          <div className="segmented">
           <div
             className={`mode-card ${mode === "HUMAN VS AI" ? "selected" : ""}`}
             onClick={() => {
@@ -203,7 +205,7 @@ function InitGamePage() {
               setTurn(null);
             }}
           >
-            人間  対  AI
+            あなた 対 AI
           </div>
           <div
             className={`mode-card ${mode === "AI VS AI" ? "selected" : ""}`}
@@ -221,14 +223,14 @@ function InitGamePage() {
               setTurn(null);
             }}
           >
-            AI  対  AI
+            AI 対 AI
+          </div>
           </div>
         </div>
         {/* プレーヤーの選択（人間 VS AIの場合） */}
         {mode === "HUMAN VS AI" && 
           <div className="field register-player-field">
-            <p className="player1-title">プレイヤー1の種別：あなた</p>
-            <p className="register-player2-title">プレイヤー2の種別：</p>
+            <p className="choice-title register-player2-title">対局相手</p>
             <div
               className={`player2-card ${player2 === "FIRST_PARTY_AI" ? "selected" : ""}`}
               onClick={() => {
@@ -253,16 +255,15 @@ function InitGamePage() {
                 setTurn(null);
               }}
             >
-              ユーザーが作成したAI
+              登録されたAIから選ぶ
             </div>
             {/* THIRD_PARTY_AIの選択 */}
             {player2 === "THIRD_PARTY_AI" && 
               <div className="field search-ai-field">
-                <label className="label search-ai-label">ユーザー名かAIの名前：</label>
+                <label className="label search-ai-label">AIの名前か作成者のユーザー名で検索</label>
                 <input
                   className="input search-ai-input"
                   type="text"
-                  placeholder="ユーザー名かAIの名前を入力"
                   value={name2}
                   onChange={(e) => setName2(e.target.value)}
                   onKeyDown={(e) => {
@@ -282,7 +283,7 @@ function InitGamePage() {
                     setTurn(null);
                   }}
                 >
-                  AIを検索
+                  検索
                 </button>
                 {ai_list2 && 
                   <div className="field ai-list">
@@ -296,8 +297,8 @@ function InitGamePage() {
                           setTurn(null);
                         }}
                       >
-                        <p className="ai_name">AIの名前：{ai.ai_name}</p>
-                        <p className="created_by_user_name">AIの作成者：{ai.created_by_user_name}</p>
+                        <p className="ai_name">{ai.ai_name}</p>
+                        <p className="created_by_user_name">作成者：{ai.created_by_user_name}</p>
                       </div>
                     ))}
                   </div>
@@ -309,14 +310,13 @@ function InitGamePage() {
         {/* プレーヤーの選択（AI VS AIの場合） */}
         {mode === "AI VS AI" && 
           <div className="field register-player-field">
-            <p className="player1-title">プレイヤー1の種別：ユーザーが作成したAI</p>
+            <p className="choice-title player1-title">1つ目のAI</p>
             {/* THIRD_PARTY_AIの選択 */}
             <div className="field search-ai-field">
-              <label className="label search-ai-label">ユーザー名かAIの名前：</label>
+              <label className="label search-ai-label">AIの名前か作成者のユーザー名で検索</label>
               <input
                 className="input search-ai1-input"
                 type="text"
-                placeholder="ユーザー名かAIの名前を入力"
                 value={name1}
                 onChange={(e) => setName1(e.target.value)}
                 onKeyDown={(e) => {
@@ -344,7 +344,7 @@ function InitGamePage() {
                   setTurn(null);
                 }}
               >
-                AIを検索
+                検索
               </button>
               {ai_list1 && 
                 <div className="field ai-list">
@@ -362,8 +362,8 @@ function InitGamePage() {
                         setTurn(null);
                       }}
                     >
-                      <p className="ai_name">AIの名前：{ai.ai_name}</p>
-                      <p className="created_by_user_name">AIの作成者：{ai.created_by_user_name}</p>
+                      <p className="ai_name">{ai.ai_name}</p>
+                      <p className="created_by_user_name">作成者：{ai.created_by_user_name}</p>
                     </div>
                   ))}
                 </div>
@@ -371,7 +371,7 @@ function InitGamePage() {
             </div>
             {selected_ai_id1 && 
               <div className="field register-player2-field">
-                <p className="register-player2-title">プレイヤー2の種別：</p>
+                <p className="choice-title register-player2-title">2つ目のAI</p>
                 <div
                   className={`player2-card ${player2 === "FIRST_PARTY_AI" ? "selected" : ""}`}
                   onClick={() => {
@@ -396,16 +396,15 @@ function InitGamePage() {
                     setTurn(null);
                   }}
                 >
-                  ユーザーが作成したAI
+                  登録されたAIから選ぶ
                 </div>
                 {/* THIRD_PARTY_AIの選択 */}
                 {player2 === "THIRD_PARTY_AI" && 
                   <div className="field search-ai-field">
-                    <label className="label search-ai-label">ユーザー名かAIの名前：</label>
+                    <label className="label search-ai-label">AIの名前か作成者のユーザー名で検索</label>
                     <input
                       className="input search-ai-input"
                       type="text"
-                      placeholder="ユーザー名かAIの名前を入力"
                       value={name2}
                       onChange={(e) => setName2(e.target.value)}
                       onKeyDown={(e) => {
@@ -425,7 +424,7 @@ function InitGamePage() {
                         setTurn(null);
                       }}
                     >
-                      AIを検索
+                      検索
                     </button>
                     {ai_list2 && 
                       <div className="field ai-list">
@@ -439,8 +438,8 @@ function InitGamePage() {
                               setTurn(null);
                             }}
                           >
-                            <p className="ai_name">AIの名前：{ai.ai_name}</p>
-                            <p className="created_by_user_name">AIの作成者：{ai.created_by_user_name}</p>
+                            <p className="ai_name">{ai.ai_name}</p>
+                            <p className="created_by_user_name">作成者：{ai.created_by_user_name}</p>
                           </div>
                         ))}
                       </div>
@@ -454,24 +453,24 @@ function InitGamePage() {
         {/* 手番の選択 */}
         {mode && player1 && player2 && !(player1 === "THIRD_PARTY_AI" && selected_ai_id1 === null) && !(player2 === "THIRD_PARTY_AI" && selected_ai_id2 === null) &&(
           <div className="field register-turn-field">
-            <p className="register-turn-title">手番を選択：</p>
+            <p className="choice-title register-turn-title">先手（▲）</p>
             <div
               className={`turn-card ${turn === "RANDOM" ? "selected" : ""}`}
               onClick={() => setTurn("RANDOM")}
             >
-              先手と後手をランダムで選択
+              ランダムに決める
             </div>
             <div
               className={`turn-card ${turn === "PLAYER1" ? "selected" : ""}`}
               onClick={() => setTurn("PLAYER1")}
             >
-              プレイヤー1が先手
+              {mode === "HUMAN VS AI" ? "あなたが先手" : "1つ目のAIが先手"}
             </div>
             <div
               className={`turn-card ${turn === "PLAYER2" ? "selected" : ""}`}
               onClick={() => setTurn("PLAYER2")}
             >
-              プレイヤー2が先手
+              {mode === "HUMAN VS AI" ? "相手のAIが先手" : "2つ目のAIが先手"}
             </div>
           </div>
         )}
@@ -490,7 +489,7 @@ function InitGamePage() {
             || turn === null
           }
         >
-          対局開始
+          対局を始める
         </button>
       </form>
     </>

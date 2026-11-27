@@ -1,0 +1,174 @@
+/* =============================================================
+   共通レイアウト（LayoutAuth / LayoutHome）
+   ============================================================= */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  width: 100%;
+  min-height: var(--header-h);
+  padding: 0 var(--space-5);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  background-color: var(--ai);
+  color: #fff;
+}
+
+.logo {
+  font-family: var(--font-brush);
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.logo a {
+  text-decoration: none;
+}
+
+/* ナビゲーション（LayoutHome のみ） */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-x: auto;
+}
+
+.nav a {
+  padding: 6px 10px;
+  border-bottom: 2px solid transparent;
+
+  color: #DCE3EC;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a:hover {
+  color: #fff;
+}
+
+/* 今いるページ */
+.nav a.active {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: var(--space-3);
+  padding-left: var(--space-4);
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
+}
+
+.user-name {
+  font-size: 14px;
+  color: #DCE3EC;
+}
+
+.logout-button {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 400;
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.logout-button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.main {
+  min-height: calc(100vh - var(--header-h));
+  padding: var(--space-8) var(--space-5);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ログイン前のページは縦方向も中央に */
+.main--auth {
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  /* ロゴとナビを2段に分ける */
+  .header {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: var(--space-2) var(--space-3) 0;
+  }
+
+  .nav {
+    width: 100%;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .account {
+    margin-left: 0;
+    padding-left: var(--space-2);
+  }
+}
+
+/* 背景の屏風絵（.scenery, z-index: 0）より前に出す */
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- 確認ダイアログ ---------- */
+.confirm-dialog {
+  /* theme.css のリセット（margin: 0）で中央寄せが外れるので戻す */
+  margin: auto;
+  width: min(360px, calc(100vw - 32px));
+  padding: var(--space-5);
+
+  background-color: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--ai);
+  border-radius: var(--radius-surface);
+  color: var(--sumi);
+  box-shadow: 0 16px 40px rgba(38, 40, 43, 0.3);
+}
+
+.confirm-dialog::backdrop {
+  background-color: rgba(38, 40, 43, 0.45);
+}
+
+.confirm-dialog[open] {
+  animation: dialog-in 0.16s ease-out;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.confirm-title {
+  font-size: 17px;
+}
+
+.confirm-text {
+  margin-top: var(--space-2);
+  font-size: 13px;
+  color: var(--sumi-soft);
+}
+
+.confirm-actions {
+  margin-top: var(--space-5);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

@@ -1,56 +1,49 @@
 /* =============================================================
    theme.css － 全ページ共通の基盤
-   - リセット
-   - デザイントークン（和風・将棋らしい配色）
-   - ベース要素スタイル
-   - 共通コンポーネント（ボタン / フォーム / カード / 通知）
+   - デザイントークン
+   - リセット / ベース要素
+   - 共通コンポーネント（ボタン / フォーム / 選択リスト / 通知）
    main.tsx で一度だけ読み込む。
+
+   色の役割は固定する：
+     藍   … 操作できるもの・選択中のもの
+     黄蘗 … 直前の手（対局画面専用。他の用途に使わない）
+     緋   … エラー
    ============================================================= */
 
-/* ---------- デザイントークン ---------- */
 :root {
-  /* 和紙・木地の下地 */
-  --washi:        #f4ecdb; /* ページ背景（薄い和紙色） */
-  --washi-panel:  #fbf6ea; /* パネル・カードの面 */
-  --washi-sunken: #efe4cd; /* 一段沈んだ面（入力欄の外側など） */
+  /* 面 */
+  --shikkui:      #ECEAE4; /* 漆喰 */
+  --tatami:       #E5E2D0; /* ページの下地（日に焼けた畳） */
+  --tatami-heri:  rgba(30, 58, 95, 0.09); /* 畳の縁 */
+  --paper:        #F7F6F2; /* フォーム・棋譜欄の面 */
+  --line:         #CFCCC3; /* 罫線 */
+  --line-strong:  #A9A59A;
 
-  /* 墨・木地の文字色 */
-  --sumi:         #2b2521; /* 本文（墨色） */
-  --sumi-soft:    #6b5f52; /* 補助文字・ラベル */
-  --sumi-faint:   #9a8c78; /* プレースホルダ等 */
+  /* 文字 */
+  --sumi:         #26282B;
+  --sumi-soft:    #5C6066;
+  --sumi-faint:   #8D9096;
 
-  /* 木地 */
-  --wood:         #b98d5c;
-  --wood-dark:    #8a6a44; /* カード枠・区切り線 */
+  /* 木地（駒台） */
+  --kaya:         #D9A95B;
+  --kaya-deep:    #A8793A;
 
-  /* 朱（アクセント：選択・主要ボタン） */
-  --shu:          #a83f2e;
-  --shu-dark:     #8a3123;
-  --shu-tint:     #f6e4dd; /* 選択カードの面 */
+  /* 藍：操作・選択 */
+  --ai:           #1E3A5F;
+  --ai-hover:     #2A4C78;
+  --ai-tint:      #DCE3EC;
 
-  /* ヘッダー（既存の濃紺を踏襲） */
-  --header:       #2c3e50;
-  --header-line:  #3d5266;
+  /* 黄蘗：直前の手 */
+  --kihada:       #F3D34A;
 
-  /* 状態色 */
-  --danger:       #c0392b;
-  --danger-tint:  #fbe7e4;
-  --success:      #41703f;
-  --success-tint: #e7efe1;
+  /* 緋：エラー */
+  --hi:           #C0392B;
+  --hi-tint:      #F6E1DE;
 
-  /* 罫線 */
-  --border:       #d8c6a4;
-  --border-strong:#c3ac82;
-
-  /* 角丸 */
-  --radius-sm: 4px;
-  --radius:    8px;
-  --radius-lg: 14px;
-
-  /* 影 */
-  --shadow-sm: 0 1px 3px rgba(43, 35, 32, 0.12);
-  --shadow:    0 4px 14px rgba(43, 35, 32, 0.14);
-  --shadow-lg: 0 12px 32px rgba(43, 35, 32, 0.22);
+  /* 角丸は階層で変える（操作部品は小さく、面は少し大きく） */
+  --radius-control: 3px;
+  --radius-surface: 6px;
 
   /* 余白スケール */
   --space-1: 4px;
@@ -62,13 +55,11 @@
   --space-8: 48px;
 
   /* 書体 */
-  --font-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP",
-                "Sawarabi Mincho", "Yu Gothic", serif;
-  --font-sans:  "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, Meiryo,
-                "Noto Sans JP", system-ui, sans-serif;
+  --font-ui:    "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --font-kifu:  "BIZ UDGothic", "BIZ UDPGothic", "Yu Gothic", monospace;
+  --font-brush: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
 
-  /* レイアウト定数 */
-  --header-h: 70px;
+  --header-h: 64px;
 }
 
 /* ---------- リセット ---------- */
@@ -86,13 +77,21 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* 背景は対局室の畳。
+   細い横縞＝い草の織り目、太い線＝畳の縁（藍）。どちらもごく薄くして、前面の盤やフォームを邪魔しない */
 body {
   min-height: 100vh;
-  font-family: var(--font-sans);
-  font-size: 15px;
+  font-family: var(--font-ui);
+  font-size: 16px;
   line-height: 1.7;
   color: var(--sumi);
-  background-color: var(--washi);
+  background-color: var(--tatami);
+  background-image:
+    linear-gradient(90deg, var(--tatami-heri) 0 6px, transparent 6px),
+    linear-gradient(0deg, var(--tatami-heri) 0 6px, transparent 6px),
+    repeating-linear-gradient(0deg, rgba(110, 100, 60, 0.07) 0 1px, transparent 1px 4px);
+  background-size: 360px 720px, 360px 720px, auto;
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -113,15 +112,28 @@ textarea {
 
 h1,
 h2,
-h3,
-h4 {
-  font-family: var(--font-serif);
+h3 {
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 a {
   color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ai);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ---------- 共通：ボタン ---------- */
@@ -131,53 +143,39 @@ button {
   justify-content: center;
   gap: var(--space-2);
 
-  padding: 10px 22px;
-  border: 1px solid var(--shu-dark);
-  border-radius: var(--radius);
+  padding: 12px 22px;
+  border: 1px solid var(--ai);
+  border-radius: var(--radius-control);
 
-  background-color: var(--shu);
+  background-color: var(--ai);
   color: #fff;
-  font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  line-height: 1.3;
 
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease,
-    box-shadow 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.12s ease;
 }
 
 button:hover {
-  background-color: var(--shu-dark);
-}
-
-button:active {
-  transform: translateY(1px);
-}
-
-button:focus-visible {
-  outline: 2px solid var(--shu);
-  outline-offset: 2px;
+  background-color: var(--ai-hover);
 }
 
 button:disabled {
-  background-color: #cbbfa8;
-  border-color: #b6a888;
-  color: #f3ede0;
+  background-color: var(--line);
+  border-color: var(--line);
+  color: var(--sumi-faint);
   cursor: not-allowed;
-  transform: none;
 }
 
-/* 補助的なボタン（木地色）。className に添えて使う */
+/* 補助的なボタン（枠線のみ） */
 .button--sub {
-  background-color: var(--washi-panel);
-  border-color: var(--border-strong);
-  color: var(--sumi);
+  background-color: transparent;
+  color: var(--ai);
 }
 
 .button--sub:hover {
-  background-color: var(--washi-sunken);
+  background-color: var(--ai-tint);
 }
 
 /* ---------- 共通：フォーム ---------- */
@@ -185,60 +183,56 @@ button:disabled {
 .register-form,
 .setting-form {
   width: 100%;
-  max-width: 440px;
+  max-width: 500px;
   margin-inline: auto;
-  padding: var(--space-6);
+  padding: var(--space-8) 44px;
 
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
 
-  background-color: var(--washi-panel);
-  border: 1px solid var(--border);
-  border-top: 4px solid var(--wood-dark);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
 }
 
-/* フォーム見出し。各ページの CSS で content を指定したときだけ表示される。 */
-.login-form::before,
-.register-form::before,
-.setting-form::before {
-  align-self: stretch;
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
-
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+.form-title {
+  font-size: 26px;
   color: var(--sumi);
-  text-align: center;
+}
+
+.form-lead {
+  margin-top: calc(var(--space-4) * -1);
+  font-size: 14px;
+  color: var(--sumi-soft);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
+  color: var(--sumi);
+}
+
+.hint {
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--sumi-soft);
-  letter-spacing: 0.02em;
 }
 
 .input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 14px;
 
   background-color: #fff;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   color: var(--sumi);
-
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .input::placeholder {
@@ -246,9 +240,14 @@ button:disabled {
 }
 
 .input:focus {
-  outline: none;
-  border-color: var(--shu);
-  box-shadow: 0 0 0 3px var(--shu-tint);
+  outline: 2px solid var(--ai);
+  outline-offset: -1px;
+  border-color: var(--ai);
+}
+
+.input--url {
+  font-family: var(--font-kifu);
+  font-size: 14px;
 }
 
 /* フォーム末尾の送信ボタンは横幅いっぱいに */
@@ -256,80 +255,122 @@ button:disabled {
 .register-form > button[type="submit"],
 .setting-form > button[type="submit"] {
   width: 100%;
-  padding: 12px 22px;
-  font-size: 16px;
+  padding: 15px 22px;
+  font-size: 17px;
 }
 
-/* ---------- 共通：選択カード ---------- */
+/* ---------- 共通：選択リスト ----------
+   選択肢は罫線で区切った一続きのリストにし、選んだ行を藍で塗る。
+   連続する選択肢（兄弟要素）を1つの枠にまとめて見せる。 */
 .ai-card,
 .mode-card,
 .player2-card,
 .turn-card {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-left: 4px solid var(--border-strong);
-  border-radius: var(--radius);
-
-  background-color: var(--washi-panel);
+  padding: 13px 16px;
+  border: 1px solid var(--line-strong);
+  background-color: #fff;
   color: var(--sumi);
   cursor: pointer;
+}
 
-  transition: border-color 0.15s ease, background-color 0.15s ease,
-    box-shadow 0.15s ease;
+.ai-card + .ai-card,
+.mode-card + .mode-card,
+.player2-card + .player2-card,
+.turn-card + .turn-card {
+  border-top: none;
+}
+
+/* 最初と最後の行だけ角を丸める */
+.ai-card:not(.ai-card + .ai-card),
+.mode-card:not(.mode-card + .mode-card),
+.player2-card:not(.player2-card + .player2-card),
+.turn-card:not(.turn-card + .turn-card) {
+  border-top-left-radius: var(--radius-control);
+  border-top-right-radius: var(--radius-control);
+}
+
+.ai-card:not(:has(+ .ai-card)),
+.mode-card:not(:has(+ .mode-card)),
+.player2-card:not(:has(+ .player2-card)),
+.turn-card:not(:has(+ .turn-card)) {
+  border-bottom-left-radius: var(--radius-control);
+  border-bottom-right-radius: var(--radius-control);
 }
 
 .ai-card:hover,
 .mode-card:hover,
 .player2-card:hover,
 .turn-card:hover {
-  border-color: var(--wood-dark);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--ai-tint);
 }
 
 .ai-card.selected,
 .mode-card.selected,
 .player2-card.selected,
 .turn-card.selected {
-  border-color: var(--shu);
-  border-left-color: var(--shu);
-  background-color: var(--shu-tint);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--ai);
+  border-color: var(--ai);
+  color: #fff;
 }
 
-.ai-card p,
-.turn-card p {
+.ai-card p {
   margin: 0;
 }
 
-.ai-card .ai_name,
+.ai-card .ai_name {
+  font-weight: 700;
+}
+
+.ai-card .created_by_user_name,
 .ai-card .full_url {
   font-size: 13px;
   color: var(--sumi-soft);
 }
 
-.ai-card .ai_name {
-  font-weight: 700;
-  color: var(--sumi);
+.ai-card .full_url {
+  font-family: var(--font-kifu);
+  font-size: 12px;
+  word-break: break-all;
 }
 
-/* ---------- 共通：通知（エラー / 成功 / メッセージ） ---------- */
+.ai-card.selected .created_by_user_name,
+.ai-card.selected .full_url {
+  color: var(--ai-tint);
+}
+
+/* 選択肢の見出し */
+.choice-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sumi);
+  margin-bottom: var(--space-1);
+}
+
+/* ---------- 共通：通知 ---------- */
 .error,
 .success,
 .message {
-  padding: 10px 14px;
-  border-radius: var(--radius);
-  border-left: 4px solid currentColor;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
   font-size: 14px;
-  font-weight: 700;
 }
 
 .error {
-  color: var(--danger);
-  background-color: var(--danger-tint);
+  color: var(--hi);
+  background-color: var(--hi-tint);
 }
 
 .success,
 .message {
-  color: var(--success);
-  background-color: var(--success-tint);
+  color: var(--ai);
+  background-color: var(--ai-tint);
+}
+
+/* 狭い画面ではフォームの内側の余白を詰める */
+@media (max-width: 520px) {
+  .login-form,
+  .register-form,
+  .setting-form {
+    padding: var(--space-6) var(--space-5);
+  }
 }

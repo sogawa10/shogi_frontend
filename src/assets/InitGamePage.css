@@ -1,85 +1,79 @@
-/* 対局作成画面
-   カード / 選択状態(.selected) / ボタンの無効化は theme.css の共通スタイルを使用。
-   ここではこのページ固有のレイアウトのみ定義する。
+/* 対局を作る画面
+   選択リスト（.mode-card / .player2-card / .turn-card / .ai-card）は theme.css を使用。
    .register-form は新規登録・AI登録でも使うため、.register-mode-field を
    含むフォームだけに限定する。 */
 
 .register-form:has(.register-mode-field) {
-  max-width: 560px;
-  gap: var(--space-6);
+  max-width: 640px;
 }
 
-/* --- 各セクションの見出し --- */
-.register-mode-title,
-.register-player2-title,
-.register-turn-title {
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--sumi);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border);
-}
-
-/* 「プレイヤー1の種別：あなた」など、値だけを示す行 */
-.player1-title {
-  color: var(--sumi-soft);
-  font-size: 14px;
-}
-
-/* --- 対局モード：主要な選択なので大きめの横並びトグルに --- */
-.register-mode-field {
+/* 対局の形式：横並びのセグメント */
+.segmented {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
-.register-mode-field .register-mode-title {
-  flex-basis: 100%;
-}
-
-.register-mode-field .mode-card {
-  flex: 1 1 160px;
+.segmented .mode-card {
+  flex: 1 1 0;
+  padding-block: 16px;
+  font-size: 17px;
   text-align: center;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  padding-block: var(--space-4);
+  font-weight: 700;
 }
 
-/* --- プレイヤー種別・手番のブロック --- */
+/* 横並びなので、上下ではなく左右の罫線をつなげる */
+.segmented .mode-card + .mode-card {
+  border-top: 1px solid var(--line-strong);
+  border-left: none;
+}
+
+.segmented .mode-card.selected {
+  border-color: var(--ai);
+}
+
+.segmented .mode-card:first-child {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+.segmented .mode-card:last-child {
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
 .register-player-field,
 .register-player2-field,
 .register-turn-field {
-  gap: var(--space-3);
+  gap: 0;
 }
 
-/* --- AI検索フィールド：ラベル → 入力 → ボタン → 結果リスト --- */
+/* 選択肢の下に続く検索欄 */
 .search-ai-field {
-  padding: var(--space-4);
-  background-color: var(--washi-sunken);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  gap: var(--space-3);
+  margin-top: var(--space-3);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+
+.search-ai-field > .label,
+.search-ai-field > .ai-list {
+  grid-column: 1 / -1;
 }
 
 .search-ai-field .search-ai-button {
-  align-self: flex-start;
-  padding: 9px 18px;
-  font-size: 14px;
+  padding: 9px 16px;
 }
 
-/* 検索結果リスト（結果が無いときは枠だけ残さない） */
 .ai-list {
-  gap: var(--space-2);
+  gap: 0;
 }
 
 .ai-list:empty {
   display: none;
 }
 
-/* --- 対局開始ボタン --- */
-.register-button- {
-  padding: 16px 22px;
-  font-size: 18px;
+/* 1つ目のAIの検索欄は見出しの直後に来るので、上の余白を詰める */
+.player1-title + .search-ai-field {
+  margin-top: 0;
+}
+
+.register-player2-field {
+  margin-top: var(--space-5);
 }

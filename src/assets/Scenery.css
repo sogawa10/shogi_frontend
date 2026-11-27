@@ -1,0 +1,134 @@
+/* =============================================================
+   背景の屏風絵（畳の上に重ねる装飾）
+   - 金霞（すやり霞）がゆっくり横に流れる
+   - 右上に菊、左下に扇、梅の花びらが舞う
+   前面のコンテンツより後ろ（z-index: 0）、クリックは素通しする。
+   ============================================================= */
+
+.scenery {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- 金霞 ---------- */
+.kasumi {
+  position: absolute;
+  left: 0;
+  display: flex;
+  width: 200vw;
+  animation: kasumi-flow 90s linear infinite;
+  /* 霞の輪郭をぼかして、帯の形が硬く見えないようにする */
+  filter: blur(6px);
+}
+
+.kasumi svg {
+  width: 100vw;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.kasumi--1 {
+  top: 14vh;
+  height: 120px;
+  opacity: 0.55;
+}
+
+.kasumi--2 {
+  bottom: 10vh;
+  height: 150px;
+  opacity: 0.45;
+  animation-duration: 130s;
+  animation-direction: reverse;
+}
+
+@keyframes kasumi-flow {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100vw); }
+}
+
+/* ---------- 菊・梅・扇 ---------- */
+.scenery-kiku {
+  position: absolute;
+  top: 70px;
+  right: -110px;
+  width: 340px;
+  opacity: 0.4;
+  animation: slow-turn 240s linear infinite;
+}
+
+.scenery-kiku--small {
+  top: 300px;
+  right: 150px;
+  width: 120px;
+  opacity: 0.35;
+  animation-duration: 180s;
+  animation-direction: reverse;
+}
+
+@keyframes slow-turn {
+  to { transform: rotate(360deg); }
+}
+
+.scenery-sensu {
+  position: absolute;
+  left: -70px;
+  bottom: -30px;
+  width: 460px;
+  opacity: 0.6;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 6px 10px rgba(38, 40, 43, 0.15));
+}
+
+.scenery-ume {
+  position: absolute;
+  width: 46px;
+  opacity: 0.6;
+}
+
+.scenery-ume--1 { top: 96px; right: 250px; width: 58px; }
+.scenery-ume--2 { left: 300px; bottom: 150px; }
+.scenery-ume--3 { left: 360px; bottom: 98px; width: 34px; }
+
+/* ---------- 舞う花びら ---------- */
+.petal {
+  position: absolute;
+  top: -40px;
+  left: var(--x);
+  width: var(--s);
+  color: #D9798A;
+  opacity: 0.7;
+  animation: petal-fall var(--d) linear var(--delay) infinite;
+}
+
+@keyframes petal-fall {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(var(--sway), 25vh) rotate(90deg); }
+  50%  { transform: translate(0, 50vh) rotate(180deg); }
+  75%  { transform: translate(calc(var(--sway) * -1), 75vh) rotate(270deg); }
+  100% { transform: translate(0, 110vh) rotate(360deg); }
+}
+
+/* 狭い画面では装飾を控えめに */
+@media (max-width: 760px) {
+  .scenery-kiku { width: 220px; right: -90px; }
+  .scenery-kiku--small,
+  .scenery-ume--1 { display: none; }
+  .scenery-sensu { width: 300px; left: -80px; }
+  .scenery-ume--2,
+  .scenery-ume--3 { display: none; }
+  .petal:nth-child(2n) { display: none; }
+}
+
+/* 動きを減らす設定では、霞と花びらを止める */
+@media (prefers-reduced-motion: reduce) {
+  .kasumi,
+  .scenery-kiku,
+  .petal {
+    animation: none !important;
+  }
+
+  .petal { display: none; }
+}

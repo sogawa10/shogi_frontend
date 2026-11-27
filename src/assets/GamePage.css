@@ -1,274 +1,695 @@
 /* =============================================================
-   対局画面のレイアウト（盤面まわりの装飾）
-   ※ .board / .masu / .koma / .koma-* / .gote-view の比率・寸法は
-     盤画像(458x500)に合わせてあるため変更しないこと。
+   対局画面
+   ※ 盤の縦横比（458:500）と .koma-* の比率は盤画像に合わせてあるため変更しないこと。
+
+   対局ページはスクロールさせない（棋譜欄の中だけスクロールする）。
+   GamePage が <body> に is-game を付け、ヘッダーを除いた残りの高さに .main を固定する。
+   .main をコンテナにして、盤の大きさは .main の実寸（cqw / cqh）から決める。
+     盤の大きさは画面の高さと幅から決め（--board-h）、駒台や成りの選択はそれに比例させる。
+
+   PC：
+     [後手の駒台] [  将棋盤  ] [棋譜      ]
+     [          ] [          ] [先手の駒台]
    ============================================================= */
 
 .game {
+  display: grid;
+  /* 盤の高さ：画面の高さに収まる範囲で、横幅（駒台＋盤＋棋譜）も超えない大きさ */
+  /* 盤の高さ：.main の高さいっぱいまで。ただし横幅（駒台＋盤＋棋譜）に収まる大きさ */
+  --board-h: max(360px, min(100cqh, calc((100cqw - 380px) * 0.81), 820px));
+  --board-w: calc(var(--board-h) * 458 / 500);
+  --board-pad: calc(var(--board-w) * 5 / 458);
+  --masu-w: calc((var(--board-w) - var(--board-pad) * 2) / 9);
+  --masu-h: calc((var(--board-h) - var(--board-pad) * 2) / 9);
+
+  grid-template-columns: calc(var(--masu-w) * 3 + 24px) var(--board-w) 280px;
+  column-gap: var(--space-6);
+
+  /* 盤や駒をクリックしたときに、文字や画像が青く選択されないようにする */
+  -webkit-user-select: none;
+  user-select: none;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top board kifu"
+    "top board bottom";
+  row-gap: var(--space-4);
+}
+
+.player--top    { grid-area: top; align-self: start; }
+.player--bottom { grid-area: bottom; align-self: end; }
+.board-area     { grid-area: board; }
+.kifu           { grid-area: kifu; }
+
+/* ---------- 対局者と駒台 ---------- */
+.player {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-
-  padding: var(--space-5);
-
-  background-color: var(--washi-panel);
-  border: 1px solid var(--border);
-  border-top: 4px solid var(--wood-dark);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+  gap: var(--space-2);
 }
 
-.game-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  position: relative;
-}
-
-/* 対局者バー：盤(458px)と横幅をそろえる */
-.player-bar {
-  width: 458px;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-
-  padding: var(--space-2) var(--space-3);
-
-  background-color: var(--washi-sunken);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--border-strong);
-  border-radius: var(--radius);
-}
-
-/* 下側のバー＝盤を見ている側（自分側 / 先手側）。少しだけ強調する */
-.game > .player-bar:last-of-type {
-  border-left-color: var(--shu);
-  box-shadow: var(--shadow-sm);
+/* 下側の対局者は名前を駒台の下に置く（盤から遠い側に名前） */
+.player--bottom {
+  flex-direction: column-reverse;
 }
 
 .player-name-area {
-  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.turn-mark {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.player-side {
+  padding: 1px 6px;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  color: var(--sumi-soft);
+  border: 1px solid var(--line-strong);
+}
+
+/* 手番の側を藍で示す */
+.player.is-turn .player-side {
+  background-color: var(--ai);
+  border-color: var(--ai);
+  color: #fff;
+}
+
+.player.is-turn .turn-mark {
+  color: var(--ai);
 }
 
 .player-name {
-  font-family: var(--font-serif);
   font-size: 18px;
   font-weight: 700;
-  color: var(--sumi);
-  margin: 0;
+  word-break: break-all;
 }
 
-.player-time {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-  color: var(--sumi-soft);
-  font-size: 14px;
+.player-status {
+  font-size: 12px;
+  color: var(--ai);
+  animation: thinking 1.4s ease-in-out infinite;
 }
 
-.player-koma, .mochigoma-container {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  gap: 8px;
-  align-items: center;
-  min-height: 60px;
-  /* 取った駒が増えてもバーの高さを一定に保ち、あふれたら横スクロール */
-  overflow-x: auto;
-  overflow-y: hidden;
+@keyframes thinking {
+  50% { opacity: 0.35; }
 }
 
-/* 手番・手数などの対局情報 */
-.information {
-  width: 458px;
-  max-width: 100%;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
+.komadai {
+  display: grid;
+  grid-template-columns: repeat(3, var(--masu-w));
+  grid-auto-rows: var(--masu-h);
+  align-content: start;
+  gap: 4px;
 
-  text-align: center;
-  color: var(--sumi);
-}
+  min-height: calc(var(--masu-h) * 2 + 4px + var(--space-2) * 2);
+  padding: var(--space-2);
 
-.information:empty {
-  display: none;
-}
-
-.move-number {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-weight: 700;
-  margin: 0;
-}
-
-.last-move {
-  color: var(--sumi-soft);
-  font-size: 14px;
-  margin: var(--space-1) 0 0;
+  background-color: var(--kaya);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px rgba(38, 40, 43, 0.12);
 }
 
 .mochigoma {
   position: relative;
-  width: 60px;
-  height: 60px;
-  flex-shrink: 0;
+  width: var(--masu-w);
+  height: var(--masu-h);
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.mochigoma:hover {
+  background-color: rgba(30, 58, 95, 0.12);
+}
+
+/* 手番でない側の持ち駒は押せないが、見た目は薄くしない */
+.mochigoma:disabled {
+  background: transparent;
+  cursor: default;
+}
+
+.mochigoma.selected {
+  transform: translateY(-6px);
+  box-shadow: inset 0 -3px 0 var(--ai);
 }
 
 .mochigoma img.koma {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.mochigoma.selected {
-  transform: translateY(-8px);
 }
 
 .mochigoma-num {
   position: absolute;
-  bottom: -3px;
-  right: 2px;
-  font-size: 16px;
-  font-weight: bold;
-  color: white;
-  text-shadow: 1px 1px 2px black;
-  background: rgba(0,0,0,0.3);
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
+  right: 0;
+  bottom: 0;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+
+  background-color: var(--sumi);
+  border-radius: 9px;
+  color: #fff;
+  font-family: var(--font-kifu);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 
+/* 駒の画像はドラッグや長押しで掴めないようにする */
+.game img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- 盤 ---------- */
 .board {
   position: relative;
-  width: 458px;
-  height: 500px;
-  background-image: url('/shogi_board.png');
-  background-size: cover;
-  background-position: center;
-  padding: 5px 5px;
+  width: var(--board-w);
+  height: var(--board-h);
+  padding: var(--board-pad);
+
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
+
+  background-image: url('/shogi_board.png');
+  background-size: cover;
+  background-position: center;
 }
 
 .masu {
+  position: relative;
+  padding: 0;
+
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: default;
+}
+
+.masu:hover {
+  background: transparent;
+}
+
+.masu.actionable {
+  cursor: pointer;
+}
+
+.masu.actionable:hover {
+  background-color: rgba(30, 58, 95, 0.1);
+}
+
+.masu.selected,
+.masu.selected:hover {
+  background-color: rgba(30, 58, 95, 0.22);
+  box-shadow: inset 0 0 0 2px var(--ai);
+}
+
+.masu:focus-visible {
+  outline-offset: -2px;
+  z-index: 3;
 }
 
 .koma {
+  position: relative;
+  z-index: 1;
   object-fit: contain;
   pointer-events: none;
+  transition: transform 0.12s ease;
 }
 
 .gote-view {
   transform: rotate(180deg);
 }
 
-.gote-view.selected {
-  transform: rotate(180deg) translateY(8px);
-}
-
 .koma.selected:not(.gote-view) {
-  transform: translateY(-8px);
+  transform: translateY(-6px);
 }
 
-.nari-popup {
+.gote-view.selected {
+  transform: rotate(180deg) translateY(6px);
+}
+
+/* 直前の手：移動先を黄蘗で塗り、指した瞬間に一度だけ光らせる。
+   盤の木地も黄色寄りなので、塗りは濃いめにし、縁を一段濃い金色で締める */
+.last-to-mark {
+  position: absolute;
+  inset: 1px;
+  background-color: rgba(243, 211, 74, 0.92);
+  box-shadow: inset 0 0 0 2px #C99A12;
+  animation: last-move-flash 0.9s ease-out;
+}
+
+@keyframes last-move-flash {
+  0% {
+    background-color: #FFE36B;
+    box-shadow: inset 0 0 0 2px #C99A12, 0 0 0 4px rgba(243, 211, 74, 0.9), 0 0 22px 8px rgba(243, 211, 74, 0.75);
+  }
+  100% {
+    background-color: rgba(243, 211, 74, 0.92);
+    box-shadow: inset 0 0 0 2px #C99A12, 0 0 0 0 rgba(243, 211, 74, 0);
+  }
+}
+
+/* 直前の手：移動元は点線の枠だけ */
+.masu.last-from::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px dashed rgba(38, 40, 43, 0.35);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* 選択中の駒が動けるマス */
+.masu.target {
+  cursor: pointer;
+}
+
+.masu.target::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: rgba(30, 58, 95, 0.6);
+  pointer-events: none;
+}
+
+/* 相手の駒を取れるマスは枠で囲む */
+.masu.target--capture::before {
+  width: auto;
+  height: auto;
+  inset: 3px;
+  border-radius: 4px;
+  background-color: transparent;
+  border: 3px solid rgba(30, 58, 95, 0.65);
+}
+
+/* 成る・成らないの選択（移動先のマスの下、最下段付近では上に出す） */
+.nari-choice {
+  position: absolute;
+  z-index: 20;
+  left: calc(var(--board-pad) + var(--masu-w) * (var(--col) + 0.5));
+  top: calc(var(--board-pad) + var(--masu-h) * (var(--row) + 1) + 4px);
+  transform: translateX(-50%);
+
+  display: flex;
+  gap: var(--space-1);
+  padding: 6px;
+
+  background-color: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-surface);
+  box-shadow: 0 6px 18px rgba(38, 40, 43, 0.28);
+}
+
+.nari-choice--above {
+  top: calc(var(--board-pad) + var(--masu-h) * var(--row) - 4px);
+  transform: translate(-50%, -100%);
+}
+
+.nari-choice button {
+  padding: 7px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.board-area {
+  position: relative;
+}
+
+/* エラーは盤の下に重ねて出す（高さを増やしてスクロールさせないため） */
+.game-error {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-3);
+  z-index: 30;
+  margin: 0 var(--space-3);
+  box-shadow: 0 4px 14px rgba(38, 40, 43, 0.25);
+}
+
+/* ---------- 棋譜 ---------- */
+/* contain: size → 棋譜が何手あっても行の高さに影響させない。
+   高さは盤と駒台で決まり、棋譜欄はその残りに収まって中身だけスクロールする */
+.kifu {
+  contain: size;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+  overflow: hidden;
+}
+
+.kifu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kifu-title {
+  font-size: 17px;
+}
+
+.kifu-count {
+  font-family: var(--font-kifu);
+  font-size: 14px;
+  color: var(--sumi-soft);
+}
+
+.kifu-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+
+  font-family: var(--font-kifu);
+  font-size: 17px;
+}
+
+/* 棋譜用紙の罫線 */
+.kifu-row {
+  display: grid;
+  grid-template-columns: 2.4em 1fr auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 3px 14px;
+  border-bottom: 1px solid #E2DFD7;
+}
+
+.kifu-row.is-last {
+  background-color: var(--kihada);
+}
+
+.kifu-no {
+  text-align: right;
+  font-size: 12px;
+  color: var(--sumi-faint);
+}
+
+.kifu-row.is-last .kifu-no,
+.kifu-row.is-last .kifu-from {
+  color: var(--sumi-soft);
+}
+
+.kifu-from {
+  font-size: 12px;
+  color: var(--sumi-faint);
+}
+
+.kifu-empty {
+  padding: var(--space-3) 14px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--sumi-soft);
+}
+
+.kifu-result-button {
+  margin: var(--space-3) 14px;
+}
+
+/* ---------- 対局結果 ----------
+   勝ち：漆塗りのような紅の暗幕に、放射光・菊・金の円盤、縦書きの「勝利」を押印するように出す。紙吹雪が舞う。
+   負け・引き分け：藍墨の暗幕に、筆で円相を描き、「敗北」「引分」を静かに出す。 */
+.game-result {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
 
-  background: var(--washi-panel);
-  border: 3px solid var(--wood-dark);
-  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
 
-  padding: 22px 30px;
+  color: #fff;
+  text-align: center;
+  animation: result-fade 0.4s ease-out both;
+}
+
+.game-result--win {
+  background: radial-gradient(circle at 50% 38%, rgba(140, 22, 34, 0.9), rgba(28, 10, 24, 0.96) 72%);
+}
+
+.game-result--lose,
+.game-result--draw {
+  background: radial-gradient(circle at 50% 38%, rgba(44, 58, 80, 0.92), rgba(12, 16, 24, 0.97) 72%);
+}
+
+@keyframes result-fade {
+  from { opacity: 0; }
+}
+
+.result-stage {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  display: grid;
+  place-items: center;
+}
+
+/* 放射光 */
+.result-rays {
+  position: absolute;
+  inset: -70%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 102, 0.32) 0deg 6deg, transparent 6deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%);
+  mask: radial-gradient(circle, #000 18%, transparent 62%);
+  animation: rays-in 0.8s ease-out both, rays-turn 50s linear infinite;
+}
+
+@keyframes rays-in {
+  from { opacity: 0; }
+}
+
+@keyframes rays-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* 金の菊（円盤の後ろで開く） */
+.result-kiku {
+  position: absolute;
+  width: 310px;
+  filter: drop-shadow(0 0 16px rgba(255, 200, 80, 0.5));
+  animation: kiku-bloom 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) 0.1s both;
+}
+
+@keyframes kiku-bloom {
+  from { transform: scale(0.2) rotate(-90deg); opacity: 0; }
+}
+
+/* 金の円盤 */
+.result-medal {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #FFF7CF 0%, #F3D34A 32%, #D49A1C 68%, #8A5A0A 100%);
+  box-shadow:
+    0 0 0 5px rgba(255, 236, 170, 0.55),
+    0 0 0 9px rgba(184, 32, 46, 0.65),
+    0 0 70px 14px rgba(243, 211, 74, 0.55),
+    inset 0 -10px 24px rgba(110, 55, 0, 0.45);
+  animation: medal-pop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) 0.2s both;
+}
+
+@keyframes medal-pop {
+  from { transform: scale(0.3); opacity: 0; }
+}
+
+/* 縦書きの大きな文字 */
+.result-word {
+  position: relative;
+  writing-mode: vertical-rl;
+  font-family: var(--font-brush);
+  font-size: 92px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.game-result--win .result-word {
+  color: #B8202E;
+  -webkit-text-stroke: 3px #FFF3C4;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 3px 0 #5A0C14) drop-shadow(0 0 14px rgba(255, 230, 150, 0.7));
+  animation: word-stamp 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) 0.55s both;
+}
+
+@keyframes word-stamp {
+  from { transform: scale(2.4); opacity: 0; filter: blur(6px); }
+}
+
+.game-result--lose .result-word,
+.game-result--draw .result-word {
+  color: #E7ECF2;
+  text-shadow: 0 0 24px rgba(150, 175, 210, 0.45);
+  animation: word-sink 1s ease-out 0.9s both;
+}
+
+@keyframes word-sink {
+  from { transform: translateY(-16px); opacity: 0; }
+}
+
+/* 円相：筆で一周描く（最後は少しだけ切れ目を残す） */
+.result-enso {
+  position: absolute;
+  width: 300px;
+  overflow: visible;
+}
+
+.result-enso circle {
+  fill: none;
+  stroke: rgba(225, 232, 242, 0.85);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 7;
+  animation: enso-draw 1.3s cubic-bezier(0.5, 0, 0.3, 1) 0.15s both;
+}
+
+@keyframes enso-draw {
+  from { stroke-dashoffset: 100; }
+}
+
+.game-result--draw .result-enso circle {
+  stroke: rgba(225, 232, 242, 0.55);
+}
+
+.game-result-winner {
+  position: relative;
+  margin-top: var(--space-5);
+  font-size: 19px;
+  font-weight: 700;
+  animation: result-fade 0.6s ease-out 1s both;
+}
+
+.game-result-reason {
+  position: relative;
+  margin-top: var(--space-1);
+  font-size: 14px;
+  color: #DCE3EC;
+  animation: result-fade 0.6s ease-out 1.1s both;
+}
+
+.game-result-title--small {
+  font-family: var(--font-brush);
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 400;
+  margin-bottom: var(--space-3);
+}
+
+.game-result-actions {
+  position: relative;
+  margin-top: var(--space-6);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 16px 20px;
-
-  box-shadow: var(--shadow-lg);
-  z-index: 1000;
+  gap: var(--space-3);
+  animation: result-fade 0.6s ease-out 1.2s both;
 }
 
-/* ポップアップの見出し（TSX にテキスト要素が無いので擬似要素で補う） */
-.nari-popup::before {
-  content: "成りますか？";
-  flex-basis: 100%;
-  text-align: center;
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--sumi);
-}
-
-.nari-popup button {
+.game-result-actions button {
+  min-width: 150px;
   padding: 12px 24px;
-  font-size: 18px;
 }
 
-/* 「成らず」は補助的な選択なので木地色に */
-.nari-popup .narazu-button {
-  background: var(--washi-sunken);
-  border-color: var(--border-strong);
-  color: var(--sumi);
+/* 勝利画面の主ボタンは金 */
+.game-result--win .game-result-actions button:not(.game-result-close) {
+  background-color: #E9C96F;
+  border-color: #E9C96F;
+  color: #3A1A10;
 }
 
-.nari-popup .narazu-button:hover {
-  background: var(--washi);
+.game-result--win .game-result-actions button:not(.game-result-close):hover {
+  background-color: #F3D34A;
 }
 
-.game-result {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-
-  background: rgba(30, 22, 18, 0.72); /* 墨がかった暗幕 */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-6);
-
-  z-index: 9999;
-  text-align: center;
-  color: var(--washi);
-}
-
-.game-result p {
-  font-family: var(--font-serif);
-  font-size: 1.4rem;
-  margin-bottom: 4px;
-  color: #e7dcc6;
-  opacity: 0.85;
-}
-
-.game-result h1 {
-  font-family: var(--font-serif);
-  font-size: 2.8rem;
-  margin-bottom: var(--space-6);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.game-result .game-result-close {
   color: #fff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.6);
 }
 
-.game-result button {
-  padding: 13px 30px;
-  font-size: 1.1rem;
+.game-result .game-result-close:hover {
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
+/* 中断の表示 */
+.game-result:not(.game-result--win):not(.game-result--lose):not(.game-result--draw) {
+  background-color: rgba(38, 40, 43, 0.92);
+}
+
+/* 紙吹雪 */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: 9px;
+  height: 14px;
+  border-radius: 1px;
+  animation: confetti-fall var(--d) linear var(--delay) infinite;
+}
+
+.confetti-piece--gold  { background: linear-gradient(135deg, #FFF1B0, #D9A21B); }
+.confetti-piece--red   { background-color: #D23A46; }
+.confetti-piece--white { background-color: #FFF8E6; }
+
+.confetti-piece--petal {
+  width: 16px;
+  height: 16px;
+  color: #F4A6B4;
+}
+
+@keyframes confetti-fall {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(var(--sway), 55vh) rotate(calc(var(--spin) / 2)); }
+  100% { transform: translate(0, 110vh) rotate(var(--spin)); }
+}
+
+@media (max-width: 500px) {
+  .result-stage { transform: scale(0.8); margin: -32px 0; }
+}
+
+/* ---------- 駒画像の比率（盤画像に合わせた値） ---------- */
 .koma-OU { max-width: 90%; max-height: 90%; }
 .koma-HISHA { max-width: 88%; max-height: 88%; }
 .koma-KAKU { max-width: 88%; max-height: 88%; }
@@ -277,3 +698,144 @@
 .koma-KEI { max-width: 85%; max-height: 85%; }
 .koma-KYOU { max-width: 80%; max-height: 85%; }
 .koma-FU { max-width: 80%; max-height: 80%; }
+
+/* ---------- 狭い画面：縦に並べる ---------- */
+@media (max-width: 960px) {
+  .game {
+    /* 縦に「後手 → 盤 → 先手 → 棋譜」と並べても画面に収まる大きさ。
+       盤以外（名前2つ・駒台2段・棋譜の最小高さ・すき間）がおよそ 272px + 盤の高さの 2/9 */
+    --board-h: max(260px, min(calc(100cqw * 500 / 458), calc((100cqh - 272px) * 9 / 11), 700px));
+
+    grid-template-columns: var(--board-w);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    row-gap: var(--space-3);
+    grid-template-areas:
+      "top"
+      "board"
+      "bottom"
+      "kifu";
+  }
+
+  .player--bottom {
+    flex-direction: column;
+  }
+
+  .komadai {
+    grid-template-columns: repeat(7, var(--masu-w));
+    min-height: calc(var(--masu-h) + var(--space-2) * 2);
+  }
+
+  .kifu {
+    min-height: 0;
+  }
+}
+
+/* ---------- 対局ページだけ、画面の高さに固定する ---------- */
+body.is-game #root {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.is-game .header {
+  flex: none;
+}
+
+body.is-game .main {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-5);
+  container-type: size;
+  justify-content: center;
+}
+
+body.is-game .game {
+  justify-content: center;
+}
+
+@media (max-width: 960px) {
+  body.is-game .main {
+    padding: var(--space-3);
+  }
+
+  body.is-game .game {
+    height: 100%;
+  }
+}
+
+/* ---------- 背の低い狭い画面：棋譜欄を折りたたむ ----------
+   ふだんは「棋譜 24手 ▲最新の手 [開く]」の1行だけを表示し、盤を大きく取る。
+   開くと画面下から引き出したシートとして盤の上に重ね、その中で棋譜をスクロールする。 */
+.kifu-latest,
+.kifu-toggle {
+  display: none;
+}
+
+@media (max-width: 960px) and (max-height: 760px) {
+  .game {
+    /* 盤以外：名前2つ・駒台2段・折りたたんだ棋譜欄・すき間 ≒ 184px + 盤の高さの 2/9 */
+    --board-h: max(260px, min(calc(100cqw * 500 / 458), calc((100cqh - 184px) * 9 / 11), 700px));
+    grid-template-rows: auto auto auto auto;
+  }
+
+  .kifu {
+    contain: none;
+  }
+
+  .kifu-head {
+    align-items: center;
+    gap: var(--space-3);
+    padding: 6px 6px 6px 14px;
+    border-bottom: none;
+  }
+
+  .kifu-count {
+    margin-right: auto;
+  }
+
+  .kifu-latest {
+    display: block;
+    padding: 2px 8px;
+    background-color: var(--kihada);
+    border-radius: 2px;
+    font-family: var(--font-kifu);
+    font-size: 15px;
+  }
+
+  .kifu-toggle {
+    display: inline-flex;
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+
+  .kifu:not(.is-open) .kifu-list,
+  .kifu:not(.is-open) .kifu-result-button {
+    display: none;
+  }
+
+  /* 開いたとき：画面下からのシート */
+  .kifu.is-open {
+    position: fixed;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    z-index: 50;
+    height: 62dvh;
+    box-shadow: 0 -8px 30px rgba(38, 40, 43, 0.3);
+    animation: kifu-sheet-in 0.2s ease-out;
+  }
+
+  .kifu.is-open .kifu-head {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kifu.is-open .kifu-latest {
+    display: none;
+  }
+}
+
+@keyframes kifu-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+}

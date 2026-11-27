@@ -145,7 +145,7 @@ function SettingAiPage() {
       if (response2.ok) {
         setSelectedAiId(null);
         setError(null);
-        setMessage("✓ 登録が完了しました。");
+        setMessage("✓ 変更を保存しました。");
       } else {
         setSelectedAiId(null);
         setMessage(null);
@@ -165,52 +165,52 @@ function SettingAiPage() {
   return (
     <>
       <form className="setting-form" onSubmit={handleSubmit}>
+        <h2 className="form-title">自分のAIを編集</h2>
         {/* 変更するAIを選択 */}
         <div className="ai-setting">
-          <p className="ai-setting-title">どのAI情報を変更しますか？</p>
+          <p className="choice-title">編集するAI</p>
           {ai_list.map((ai) => 
             <div
               key={ai.ai_id}
               className={`ai-card ${selected_ai_id === ai.ai_id ? "selected" : ""}`}
               onClick={() => setSelectedAiId(ai.ai_id)}
             >
-              <p className="ai_name">AIの名前：{ai.ai_name}</p>
-              <p className="full_url">APIのURL：{ai.full_url}</p>
+              <p className="ai_name">{ai.ai_name}</p>
+              <p className="full_url">{ai.full_url}</p>
             </div>
           )}
         </div>
         {/* AI名の入力 */}
         <div className="field setting-ai-field">
-          <label htmlFor="ai_name" className="label setting-ai-label">変更後のAIの名前：</label>
+          <label htmlFor="ai_name" className="label setting-ai-label">AIの名前</label>
           <input
             id="ai_name"
             className="input setting-ai-input"
             type="text"
             required
-            placeholder="AIの名前を入力 (変更しない場合は元のAIの名前)"
             value={ai_name}
             onChange={(e) => setAiName(e.target.value)}
           />
         </div>
         {/* APIのフルurlの入力 */}
         <div className="field setting-full_url-field">
-          <label htmlFor="full_url" className="label setting-full_url-label">変更後のAPIのURL：</label>
+          <label htmlFor="full_url" className="label setting-full_url-label">APIのURL</label>
           <input
             id="full_url"
-            className="input setting-full_url-input"
+            className="input input--url setting-full_url-input"
             type="text"
             required
-            placeholder="APIのURLを入力 (変更しない場合は元のAPIのURL)"
             value={full_url}
             onChange={(e) => setFullUrl(e.target.value)}
           />
+          <p className="hint">変更しない項目には、今の値を入力してください。</p>
         </div>
         {/* エラーの表示 */}
         {error && <p className="error">{error}</p>}
         {/* メッセージの表示 */}
         {message && <p className="message">{message}</p>}
         {/* 変更ボタン */}
-        <button className="setting-button" type="submit" disabled={selected_ai_id === null || ai_name === "" || full_url === ""}>変更する</button>
+        <button className="setting-button" type="submit" disabled={selected_ai_id === null || ai_name === "" || full_url === ""}>変更を保存</button>
       </form>
     </>
   );

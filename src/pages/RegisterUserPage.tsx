@@ -58,28 +58,27 @@ function RegisterUserPage() {
   return (
     <>
       <form className="register-form" onSubmit={handleSubmit}>
+        <h2 className="form-title">新規登録</h2>
         {/* ユーザー名の入力 */}
         <div className="field register-user-field">
-          <label htmlFor="user_name" className="label register-user-label">ユーザー名：</label>
+          <label htmlFor="user_name" className="label register-user-label">ユーザー名</label>
           <input
             id="user_name"
             className="input register-user-input"
             type="text"
             required
-            placeholder="ユーザー名を入力"
             value={user_name}
             onChange={(e) => setUserName(e.target.value)}
           />
         </div>
         {/* パスワードの入力 */}
         <div className="field register-password-field">
-          <label htmlFor="password" className="label register-password-label">パスワード：</label>
+          <label htmlFor="password" className="label register-password-label">パスワード</label>
           <input
             id="password"
             className="input register-password-input"
             type="password"
             required
-            placeholder="パスワードを入力"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -87,7 +86,7 @@ function RegisterUserPage() {
         {/* エラーの表示 */}
         {error && <p className="error">{error}</p>}
         {/* 登録ボタン */}
-        <button className="register-button" type="submit" disabled={user_name === "" || password === ""}>登録</button>
+        <button className="register-button" type="submit" disabled={user_name === "" || password === ""}>登録する</button>
       </form>
     </>
   );

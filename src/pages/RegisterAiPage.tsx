@@ -1,6 +1,7 @@
 import '../assets/RegisterAiPage.css';
 // 状態を管理するためのHooks　値を更新すると自動で再レンダリングされる
 import { useState } from "react";
+import ApiSpec from '../components/ApiSpec.tsx';
 
 function RegisterAiPage() { 
   // useStateを定義
@@ -121,40 +122,45 @@ function RegisterAiPage() {
 
   return (
     <>
+      <div className="register-ai-page">
       <form className="register-form" onSubmit={handleSubmit}>
+        <h2 className="form-title">AIを登録</h2>
+        <p className="form-lead">登録したAIは、対局相手として誰でも選べるようになります。</p>
         {/* AI名の入力 */}
         <div className="field register-ai-field">
-          <label htmlFor="ai_name" className="label register-ai-label">AIの名前：</label>
+          <label htmlFor="ai_name" className="label register-ai-label">AIの名前</label>
           <input
             id="ai_name"
             className="input register-ai-input"
             type="text"
             required
-            placeholder="AIの名前を入力"
             value={ai_name}
             onChange={(e) => setAiName(e.target.value)}
           />
         </div>
         {/* APIのフルurlの入力 */}
         <div className="field register-full_url-field">
-          <label htmlFor="full_url" className="label register-full_url-label">APIのURL：</label>
+          <label htmlFor="full_url" className="label register-full_url-label">APIのURL</label>
           <input
             id="full_url"
-            className="input register-full_url-input"
+            className="input input--url register-full_url-input"
             type="text"
             required
-            placeholder="URLを入力"
+            placeholder="https://example.com/move"
             value={full_url}
             onChange={(e) => setFullUrl(e.target.value)}
           />
+          <p className="hint">「登録できるAIのAPI」の仕様を満たすURLを入力してください。登録時に初手（空の棋譜）で一度呼び出して確認します。</p>
         </div>
         {/* エラーの表示 */}
         {error && <p className="error">{error}</p>}
         {/* メッセージの表示 */}
         {message && <p className="message">{message}</p>}
         {/* 登録ボタン */}
-        <button className="register-button" type="submit" disabled={ai_name === "" || full_url === ""}>登録</button>
+        <button className="register-button" type="submit" disabled={ai_name === "" || full_url === ""}>登録する</button>
       </form>
+      <ApiSpec />
+      </div>
     </>
   );
 };

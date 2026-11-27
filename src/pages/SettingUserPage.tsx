@@ -63,28 +63,28 @@ function SettingUserPage() {
   return (
     <>
       <form className="setting-form" onSubmit={handleSubmit}>
+        <h2 className="form-title">アカウント設定</h2>
+        <p className="form-lead">変更しない項目には、今の値を入力してください。変更後はログインし直します。</p>
         {/* ユーザー名の入力 */}
         <div className="field setting-user-field">
-          <label htmlFor="user_name" className="label setting-user-label">変更後のユーザー名：</label>
+          <label htmlFor="user_name" className="label setting-user-label">ユーザー名</label>
           <input
             id="user_name"
             className="input setting-user-input"
             type="text"
             required
-            placeholder="ユーザー名を入力 (変更しない場合は元のユーザー名)"
             value={user_name}
             onChange={(e) => setUserName(e.target.value)}
           />
         </div>
         {/* パスワードの入力 */}
         <div className="field setting-password-field">
-          <label htmlFor="password" className="label setting-password-label">変更後のパスワード：</label>
+          <label htmlFor="password" className="label setting-password-label">パスワード</label>
           <input
             id="password"
             className="input setting-password-input"
             type="password"
             required
-            placeholder="パスワードを入力 (変更しない場合は元のパスワード)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -92,7 +92,7 @@ function SettingUserPage() {
         {/* エラーの表示 */}
         {error && <p className="error">{error}</p>}
         {/* 変更ボタン */}
-        <button className="setting-button" type="submit" disabled={user_name === "" || password === ""}>変更する</button>
+        <button className="setting-button" type="submit" disabled={user_name === "" || password === ""}>変更を保存</button>
       </form>
     </>
   );

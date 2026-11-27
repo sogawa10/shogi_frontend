@@ -1,23 +1,279 @@
-/* AI登録画面。土台・入力欄・ボタン・通知は theme.css の共通コンポーネント
-   （.register-form / .field / .label / .input / button / .error / .message）を使用。
+/* AI登録画面：左にフォーム、右にAPI仕様。狭い画面では縦に並べる */
 
-   .register-form は新規登録・対局作成でも使うため、このページ固有の指定は
-   .register-ai-field を含むフォームだけに限定する。 */
-
-.register-form:has(.register-ai-field)::before {
-  content: "AI登録";
+.register-ai-page {
+  width: 100%;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
 }
 
-/* URL 欄は等幅寄りにして視認性を上げ、長い URL も折り返す */
-.register-full_url-input {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+/* 仕様を読みながら入力できるよう、フォームはスクロールしても残す */
+.register-ai-page > .register-form {
+  position: sticky;
+  top: calc(var(--header-h) + var(--space-5));
+  max-width: none;
+}
+
+@media (max-width: 900px) {
+  .register-ai-page {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+
+  .register-ai-page > .register-form {
+    position: static;
+  }
+}
+
+/* ---------- API仕様 ---------- */
+.api-spec {
+  padding: var(--space-8) 44px;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+}
+
+.api-spec-title {
+  font-size: 26px;
+}
+
+.api-spec-lead {
+  margin-top: var(--space-2);
+  color: var(--sumi-soft);
+  max-width: 40em;
+}
+
+.api-spec-heading {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+}
+
+.api-spec-note {
+  font-size: 14px;
+  color: var(--sumi-soft);
+  max-width: 44em;
+}
+
+.api-spec code {
+  font-family: var(--font-kifu);
+  font-size: 0.95em;
+  padding: 1px 5px;
+  background-color: #EAE7DE;
+  border-radius: 2px;
+  color: var(--sumi);
+  white-space: nowrap;
+}
+
+/* 手の分解図：一手を部品に分け、それぞれの役割を下に添える */
+.move-anatomy {
+  margin: var(--space-5) 0 0;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background-color: var(--kaya);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px rgba(38, 40, 43, 0.12);
+}
+
+.move-anatomy-move {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.part b {
+  padding: 4px 10px;
+  background-color: #FBF3DF;
+  border-bottom: 3px solid var(--sumi);
+  font-family: var(--font-kifu);
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* 成るときだけ付く部品は藍で区別する */
+.part--nari b {
+  border-bottom-color: var(--ai);
+  color: var(--ai);
+}
+
+.part small {
+  font-size: 12px;
+  color: #3D2C14;
+}
+
+.move-anatomy figcaption {
+  margin-top: var(--space-4);
+  font-size: 13px;
+  color: #3D2C14;
+  text-align: center;
+}
+
+/* 書き方の表 */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid #E2DFD7;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.spec-table th {
+  width: 4.5em;
+  font-weight: 700;
+}
+
+.spec-table + .api-spec-note {
+  margin-top: var(--space-3);
+}
+
+/* 駒の文字 */
+.piece-list {
+  margin-top: var(--space-3);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.piece-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: 13px;
 }
 
-/* API 仕様への導線を補助テキストとして添える（TSX は変更しない） */
-.register-form:has(.register-ai-field) .register-full_url-field::after {
-  content: "第三者AIのAPI仕様（棋譜を受け取り手を返す）に準拠したURLを入力してください。";
-  font-size: 12px;
-  line-height: 1.6;
+/* 駒の形（五角形）に切り抜いた札 */
+.piece-chip {
+  min-width: 34px;
+  padding: 6px 6px 3px;
+  background-color: #F6DFA0;
+  clip-path: polygon(50% 0, 88% 14%, 100% 100%, 0 100%, 12% 14%);
+  font-family: var(--font-kifu);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.piece-chip--promoted {
+  color: #B8202E;
+}
+
+.piece-arrow {
+  color: var(--sumi-faint);
+}
+
+.piece-none {
   color: var(--sumi-soft);
+  font-size: 12px;
+}
+
+/* リクエスト・レスポンス */
+.exchange {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.exchange dt {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.exchange dd {
+  margin: var(--space-1) 0 0;
+  font-size: 13px;
+  color: var(--sumi-soft);
+}
+
+.exchange dd p {
+  margin-top: var(--space-2);
+}
+
+.api-spec .code-block {
+  display: block;
+  padding: 10px 12px;
+  background-color: var(--sumi);
+  border-radius: var(--radius-control);
+  color: #F2EEDD;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.requirements {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+  background-color: var(--ai-tint);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+}
+
+.requirements li + li {
+  margin-top: var(--space-1);
+}
+
+/* テストケース */
+.test-cases {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.test-case {
+  border-bottom: 1px solid var(--line);
+}
+
+.test-case summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 9px 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.test-case summary:hover {
+  background-color: var(--ai-tint);
+}
+
+.test-id {
+  font-family: var(--font-kifu);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ai);
+}
+
+.test-case .code-block {
+  margin: 0 4px var(--space-2);
+}
+
+.test-expect {
+  margin: 0 4px var(--space-3);
+  font-size: 13px;
+  color: var(--sumi-soft);
+}
+
+@media (max-width: 520px) {
+  .api-spec {
+    padding: var(--space-6) var(--space-5);
+  }
 }
