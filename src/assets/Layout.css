@@ -37,6 +37,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  /* 入りきらないときは、ページ全体ではなくナビの中だけを横スクロールさせる */
+  min-width: 0;
   overflow-x: auto;
 }
 
@@ -101,8 +103,8 @@
   justify-content: center;
 }
 
-@media (max-width: 760px) {
-  /* ロゴとナビを2段に分ける */
+/* ロゴとナビを2段に分ける（1段に並べるにはおよそ 1000px 必要） */
+@media (max-width: 1080px) {
   .header {
     flex-wrap: wrap;
     row-gap: 0;
@@ -112,7 +114,9 @@
   .nav {
     width: 100%;
   }
+}
 
+@media (max-width: 760px) {
   .user-name {
     display: none;
   }
