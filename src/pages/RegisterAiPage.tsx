@@ -111,8 +111,8 @@ function RegisterAiPage() {
         setMessage(null);
         setError(data2.detail);
       };
-    } catch (e: any) {
-      if (e.name === "AbortError") {
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") {
         setError("⚠ APIサーバーからの応答がありません。");
       } else {
         setError("⚠ サーバーに接続できません。");

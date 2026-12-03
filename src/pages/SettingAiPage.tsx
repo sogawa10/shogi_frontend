@@ -151,8 +151,8 @@ function SettingAiPage() {
         setMessage(null);
         setError(data2.detail);
       };
-    } catch (e: any) {
-      if (e.name === "AbortError") {
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") {
         setSelectedAiId(null);
         setError("⚠ APIサーバーからの応答がありません。");
       } else {

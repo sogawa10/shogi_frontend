@@ -333,8 +333,8 @@ function GamePage() {
       } else {
         setError("⚠ プレイヤーが不正です。");
       };
-    } catch (e: any) {
-      if (e.name === "AbortError") {
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") {
         setError("⚠ AIの応答が60秒以内に返ってきませんでした。");
       } else {
         setError("⚠ サーバーに接続できません。");
