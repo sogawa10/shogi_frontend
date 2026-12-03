@@ -415,16 +415,20 @@
 }
 
 /* 棋譜用紙の罫線 */
+.kifu-list > li {
+  border-bottom: 1px solid #E2DFD7;
+}
+
 .kifu-row {
   display: grid;
   grid-template-columns: 2.4em 1fr auto;
   align-items: baseline;
   gap: var(--space-2);
   padding: 3px 14px;
-  border-bottom: 1px solid #E2DFD7;
 }
 
-.kifu-row.is-last {
+/* 盤に表示している局面の直前の手（対局中は最新の手）。盤のハイライトと同じ黄蘗 */
+.kifu-list > li.is-current {
   background-color: var(--kihada);
 }
 
@@ -434,9 +438,84 @@
   color: var(--sumi-faint);
 }
 
-.kifu-row.is-last .kifu-no,
-.kifu-row.is-last .kifu-from {
+.is-current .kifu-no,
+.is-current .kifu-from {
   color: var(--sumi-soft);
+}
+
+/* 終局後：棋譜の行を押すと、その手の局面を盤に出す */
+button.kifu-row {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sumi);
+  font-family: var(--font-kifu);
+  font-size: inherit;
+  font-weight: 400;
+  text-align: left;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+button.kifu-row:hover {
+  background-color: rgba(30, 58, 95, 0.08);
+}
+
+.is-current button.kifu-row:hover {
+  background-color: transparent;
+}
+
+button.kifu-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.kifu-move--start {
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+/* 振り返りの操作 */
+.kifu-nav {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 14px var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.kifu-seek {
+  width: 100%;
+  margin: 2px 0;
+  accent-color: var(--ai);
+  cursor: pointer;
+}
+
+.kifu-nav-buttons {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto;
+  gap: var(--space-1);
+}
+
+.kifu-step {
+  gap: 6px;
+  padding: 7px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.kifu-step svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.kifu-step path {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
 }
 
 .kifu-from {
@@ -828,6 +907,20 @@ body.is-game .game {
 
   .kifu:not(.is-open) .kifu-list,
   .kifu:not(.is-open) .kifu-result-button {
+    display: none;
+  }
+
+  /* 振り返り中は、折りたたんでも戻る・進むは出す（スライダーは開いたときだけ） */
+  .game.is-review {
+    --board-h: max(260px, min(calc(100cqw * 500 / 458), calc((100cqh - 230px) * 9 / 11), 700px));
+  }
+
+  .kifu:not(.is-open) .kifu-nav {
+    padding: 0 6px 6px;
+    border-top: none;
+  }
+
+  .kifu:not(.is-open) .kifu-seek {
     display: none;
   }
 

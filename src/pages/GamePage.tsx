@@ -172,6 +172,8 @@ function GamePage() {
   // 背の低い狭い画面で、折りたたんだ棋譜欄を開いているか
   const [kifuOpen, setKifuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 終局後の振り返りで表示している局面（何手目まで指した局面か）。null は最終局面
+  const [viewPly, setViewPly] = useState<number | null>(null);
 
   const kifuListRef = useRef<HTMLOListElement>(null);
 
@@ -193,17 +195,23 @@ function GamePage() {
     .map(parseMove)
     .filter((m): m is ParsedMove => m !== null);
 
+  const status = game_state?.status;
+  // 終局後は棋譜を押して、その時の局面を盤に再現できる
+  const isReview = status === "FINISHED";
+  const ply = isReview && viewPly !== null ? Math.min(viewPly, moves.length) : moves.length;
+  const shownMoves = moves.slice(0, ply);
+
   let board: Board | null = null;
   let mochigoma: Mochigoma | null = null;
   try {
-    ({ board, mochigoma } = replayKifu(moves));
+    ({ board, mochigoma } = replayKifu(shownMoves));
   } catch {
     board = null;
   }
 
-  const last_move = moves.length > 0 ? moves[moves.length - 1] : null;
+  // 盤に表示している局面の直前の手
+  const last_move = ply > 0 ? moves[ply - 1] : null;
   const turn: Side = moves.length % 2 === 0 ? "sente" : "gote";
-  const status = game_state?.status;
   const playerType = (side: Side) => side === "sente" ? game_state?.sente_player_type : game_state?.gote_player_type;
   const isUserTurn = status === "PLAYING" && playerType(turn) === "USER";
   // 対局中は、ヘッダーのリンクで別の画面へ移る前に確認を出す
@@ -406,6 +414,9 @@ function GamePage() {
     };
   };
 
+  // ---------- 振り返り ----------
+  const goTo = (n: number) => setViewPly(Math.max(0, Math.min(n, moves.length)));
+
   // ---------- useEffect ----------
   // 対局ページの間だけ、ページ全体のスクロールを止める（棋譜欄の中だけスクロールする）
   useEffect(() => {
@@ -432,11 +443,39 @@ function GamePage() {
     };
   }, [game_state?.kifu, game_state?.status]);
 
-  // 棋譜欄を最新の手までスクロール
+  // 棋譜欄を最新の手までスクロール（振り返り中は表示している手が見える位置まで）
   useEffect(() => {
     const list = kifuListRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [moves.length, showResult, kifuOpen]);
+    if (!list) return;
+    const current = list.querySelector<HTMLElement>(".is-current");
+    if (isReview && current) {
+      const top = current.offsetTop - list.offsetTop;
+      if (top < list.scrollTop) {
+        list.scrollTop = top;
+      } else if (top + current.offsetHeight > list.scrollTop + list.clientHeight) {
+        list.scrollTop = top + current.offsetHeight - list.clientHeight;
+      };
+    } else {
+      list.scrollTop = list.scrollHeight;
+    };
+  }, [moves.length, ply, isReview, showResult, kifuOpen]);
+
+  // 振り返り中は ← → で1手ずつ、Home / End で最初と最後の局面へ
+  useEffect(() => {
+    if (!isReview || showResult) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      // スライダーは自分で矢印キーを扱うので、二重に動かさない
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const next = { ArrowLeft: ply - 1, ArrowRight: ply + 1, Home: 0, End: moves.length }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      setViewPly(Math.max(0, Math.min(next, moves.length)));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isReview, showResult, ply, moves.length]);
 
   // ---------- 表示用 ----------
   const sideName = (side: Side) => side === "sente" ? game_state?.sente_name : game_state?.gote_name;
@@ -535,7 +574,7 @@ function GamePage() {
         onClick={() => handleSquareClick(pos)}
       >
         {/* 直前の手のハイライト。手が進むたびに作り直して、一度だけ光らせる */}
-        {isTo && <span key={moves.length} className="last-to-mark" aria-hidden="true" />}
+        {isTo && <span key={ply} className="last-to-mark" aria-hidden="true" />}
         {koma &&
           <img
             src={`/${koma.owner}_${koma.type}${koma.promoted ? "_nari" : ""}.png`}
@@ -552,7 +591,7 @@ function GamePage() {
   const bottom: Side = flipped ? "gote" : "sente";
 
   return (
-    <div className="game">
+    <div className={`game ${isReview ? "is-review" : ""}`}>
       {renderPlayer(top, "top")}
 
       <div className="board-area">
@@ -583,9 +622,11 @@ function GamePage() {
       <aside className={`kifu ${kifuOpen ? "is-open" : ""}`} id="kifu-panel">
         <div className="kifu-head">
           <h2 className="kifu-title">棋譜</h2>
-          <span className="kifu-count">{moves.length}手</span>
-          {/* 折りたたみ時だけ表示：最新の手と、開閉ボタン */}
-          {last_move && <span className="kifu-latest">{formatMove(last_move, moves[moves.length - 2] ?? null)}</span>}
+          <span className="kifu-count">{isReview ? `${ply} / ${moves.length}手` : `${moves.length}手`}</span>
+          {/* 折りたたみ時だけ表示：盤に表示している手と、開閉ボタン */}
+          {last_move
+            ? <span className="kifu-latest">{formatMove(last_move, moves[ply - 2] ?? null)}</span>
+            : isReview && <span className="kifu-latest">開始局面</span>}
           <button
             type="button"
             className="button--sub kifu-toggle"
@@ -596,16 +637,65 @@ function GamePage() {
             {kifuOpen ? "閉じる" : "開く"}
           </button>
         </div>
-        <ol className="kifu-list" ref={kifuListRef}>
-          {moves.length === 0 && <li className="kifu-empty">まだ指されていません。▲先手から指します。</li>}
-          {moves.map((move, i) => (
-            <li key={i} className={`kifu-row ${i === moves.length - 1 ? "is-last" : ""}`}>
-              <span className="kifu-no">{i + 1}</span>
-              <span className="kifu-move">{formatMove(move, moves[i - 1] ?? null)}</span>
-              {move.from && <span className="kifu-from">({move.from.x + 1}{move.from.y + 1})</span>}
+        <ol className={`kifu-list ${isReview ? "is-review" : ""}`} ref={kifuListRef}>
+          {moves.length === 0 && !isReview && <li className="kifu-empty">まだ指されていません。▲先手から指します。</li>}
+          {isReview && (
+            <li className={ply === 0 ? "is-current" : ""}>
+              <button type="button" className="kifu-row" aria-current={ply === 0 ? "step" : undefined} onClick={() => goTo(0)}>
+                <span className="kifu-no">0</span>
+                <span className="kifu-move kifu-move--start">開始局面</span>
+              </button>
             </li>
-          ))}
+          )}
+          {moves.map((move, i) => {
+            const isCurrent = i === ply - 1;
+            const content = (
+              <>
+                <span className="kifu-no">{i + 1}</span>
+                <span className="kifu-move">{formatMove(move, moves[i - 1] ?? null)}</span>
+                {move.from && <span className="kifu-from">({move.from.x + 1}{move.from.y + 1})</span>}
+              </>
+            );
+            return (
+              <li key={i} className={isCurrent ? "is-current" : ""}>
+                {isReview
+                  ? <button type="button" className="kifu-row" aria-current={isCurrent ? "step" : undefined} onClick={() => goTo(i + 1)}>{content}</button>
+                  : <div className="kifu-row">{content}</div>}
+              </li>
+            );
+          })}
         </ol>
+        {/* 振り返りの操作。折りたたんだ棋譜欄でも常に出す */}
+        {isReview && (
+          <div className="kifu-nav" role="group" aria-label="局面を移動">
+            <input
+              type="range"
+              className="kifu-seek"
+              min={0}
+              max={moves.length}
+              value={ply}
+              aria-label="表示する手数"
+              aria-valuetext={`${ply}手目`}
+              onChange={(e) => goTo(Number(e.target.value))}
+            />
+            <div className="kifu-nav-buttons">
+              <button type="button" className="button--sub kifu-step" onClick={() => goTo(0)} disabled={ply === 0} aria-label="最初の局面" title="最初の局面（Home）">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10M13 3 6 8l7 5z" /></svg>
+              </button>
+              <button type="button" className="button--sub kifu-step kifu-step--wide" onClick={() => goTo(ply - 1)} disabled={ply === 0} title="1手戻る（←）">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 4 8l7 5z" /></svg>
+                戻る
+              </button>
+              <button type="button" className="button--sub kifu-step kifu-step--wide" onClick={() => goTo(ply + 1)} disabled={ply === moves.length} title="1手進む（→）">
+                進む
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l7 5-7 5z" /></svg>
+              </button>
+              <button type="button" className="button--sub kifu-step" onClick={() => goTo(moves.length)} disabled={ply === moves.length} aria-label="最後の局面" title="最後の局面（End）">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3v10M3 3l7 5-7 5z" /></svg>
+              </button>
+            </div>
+          </div>
+        )}
         {status === "FINISHED" && !showResult &&
           <button type="button" className="button--sub kifu-result-button" onClick={() => setShowResult(true)}>
             結果を表示
